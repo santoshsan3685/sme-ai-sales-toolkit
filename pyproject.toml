@@ -16,6 +16,9 @@ dev = [
     "ruff",
 ]
 
+[tool.hatch.build.targets.wheel]
+packages = ["src/sme_ai_sales"]
+
 [tool.ruff]
 target-version = "py311"
 line-length = 100

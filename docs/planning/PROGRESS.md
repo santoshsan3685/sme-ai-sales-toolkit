@@ -7,8 +7,8 @@
 | Project | SME AI Sales Toolkit |
 | Milestone | M0 — AI-Native Repository Foundation |
 | Objective | Complete the minimum repository foundation required to begin A-001 safely and efficiently |
-| Active task | M0-11 — Minimal Python project setup (planning only) |
-| Task status | In Progress: environment inspected; implementation approval pending |
+| Active task | M0-11.02 — Resolve development tooling and verify setup |
+| Task status | Ready for Review; human acceptance pending |
 | Last updated | 2026-12-13 |
 | Production readiness | Not applicable: no application feature or service has been implemented |
 
@@ -28,7 +28,7 @@ M0-01 through M0-09 are reported as reviewed and accepted by the human project o
 | M0-08 | `docs/engineering/TESTING_AND_EVALUATION.md` | Accepted | File exists | Human-reported acceptance |
 | M0-09 | `docs/features/FEATURE_TEMPLATE.md` | Accepted | File exists | Human-reported acceptance |
 | M0-10 | `docs/planning/PROGRESS.md` | Accepted | File exists; checks recorded below | Human-reported acceptance |
-| M0-11 | Minimal Python project setup | In Progress | Environment and repository inspected; no setup files created | Planning approved; implementation approval pending |
+| M0-11 | Minimal Python project setup | Ready for Review | Package skeleton committed; `uv.lock`, installed-package import, locked sync, and Ruff commands verified | Human acceptance pending |
 | M0-12 | Testing and CI setup | Proposed | No test directory or CI workflow exists | Not approved or started |
 
 Statuses follow [`DEVELOPMENT_WORKFLOW.md`](../engineering/DEVELOPMENT_WORKFLOW.md). Only explicit human review changes a task from Ready for Review to Accepted.
@@ -39,7 +39,7 @@ The authoritative scope, priority, and milestone for A-001 through A-010 are in 
 
 | Feature range | Actual implementation state |
 |---|---|
-| A-001 through A-010 | Planned; no application source, feature specification, or feature tests exist locally |
+| A-001 through A-010 | Planned; the package skeleton exists, but no feature specification, behavior, or feature tests exist |
 
 The immediate post-foundation priority is A-001 — Business Context Builder. Roadmap priority is not implementation approval.
 
@@ -47,11 +47,11 @@ The immediate post-foundation priority is A-001 — Business Context Builder. Ro
 
 | Field | Definition |
 |---|---|
-| Task | M0-11 — Minimal Python project setup |
-| Objective | Plan the smallest maintainable Python environment needed to begin A-001 |
-| Approved scope | Inspect the environment, recommend a setup, define files, verification, risks, and small implementation tasks; update M0-10 acceptance in this progress file |
-| Acceptance criteria | Present evidence-based recommendations and wait for approval before creating Python configuration, installing dependencies, or creating the package |
-| Current status | In Progress: planning complete for human review; implementation not approved or started |
+| Task | M0-11.02 — Resolve development tooling and verify setup |
+| Objective | Complete a reproducible local environment and verify the installed package and Ruff commands |
+| Approved scope | Resolve declared build/development tooling with `uv`, generate `uv.lock`, create the ignored environment, verify locked sync, package import, linting, formatting, exclusions, and update progress |
+| Acceptance criteria | Current lockfile; successful installed-package import; working Ruff lint/format commands; no runtime dependencies; safe Git exclusions; actual evidence recorded |
+| Current status | Ready for Review; human acceptance pending |
 
 ## 5. Verification Evidence
 
@@ -59,21 +59,19 @@ Executed locally on 2026-12-13:
 
 | Check | Actual result | Limitation |
 |---|---|---|
-| `git status --short --branch` | Branch `main` tracks `origin/main`; `AGENTS.md` and `docs/` are untracked | Does not validate document content or human acceptance |
-| Repository file listing with `find` | Expected M0-01 through M0-09 files are present | File presence is not historical review evidence |
-| Explicit shell file checks for nine accepted deliverables | Passed: all nine files exist | Does not prove semantic correctness |
-| Python configuration check | No `pyproject.toml`, `setup.py`, or `setup.cfg` exists | M0-11 has not started |
-| CI check | No `.github/workflows` directory exists | M0-12 has not started |
-| Application/test structure check | No `src/` or `tests/` directory exists | No application tests can currently run |
-| M0-10 required-section and task-tracker check | Passed: all required sections and M0-01 through M0-12 entries are present | Structural check does not substitute for human review |
-| M0-10 internal-reference check | Passed: referenced local document targets exist | Does not validate external links or document semantics |
-| `git diff --no-index --check /dev/null docs/planning/PROGRESS.md` | Passed: no whitespace errors reported | The command returns a normal non-zero diff status for a new file; only check errors are failures |
-| M0-10 scope check using Git file lists | Passed: no tracked-file diff; `PROGRESS.md` is the only new file created by M0-10 | Earlier accepted foundation files remain untracked |
-| M0-11 environment inspection | macOS 15.7.2 on ARM64; Python 3.13.9 and uv 0.13.8 available; installed interpreters enumerated with uv using an offline temporary cache | Compatibility beyond the inspected machine has not been executed |
-| M0-11 tooling inspection | Ruff, Pytest, Mypy, Poetry, Pipenv, and Pyenv not found; system `pip3` targets Apple Python 3.9 and is not recommended for this project | Tool absence is local and may differ in other environments |
-| Foundation publication pre-check | Ten candidate Markdown files passed whitespace review; targeted credential and personal/private marker scans returned no matches | Pattern scanning cannot prove absence of all sensitive or proprietary information; human review remains required |
+| Environment inspection | macOS 15.7.2 ARM64; Python 3.13.9 and uv 0.13.8 available | Other platforms and Python 3.11/3.12 are not yet exercised |
+| Initial `uv sync` | Failed in the sandbox because PyPI DNS was unavailable | Retried with approved network access |
+| Approved `uv sync` | Resolved Hatchling and Ruff; first editable build exposed missing Hatch package selection | Packaging defect was corrected explicitly in `pyproject.toml` |
+| `uv sync` after package-selection fix | Passed; installed Ruff 0.17.7 and editable `sme-ai-sales-toolkit` 0.1.0 | Uses the local uv-managed Python 3.13.5 environment |
+| `uv lock --check` | Passed; `uv.lock` is current | Lock applies to the declared current dependency set |
+| `uv sync --locked --offline` | Passed; two packages checked without network access | Depends on previously populated local cache for recreation while offline |
+| Installed-package import | Passed: imported `sme_ai_sales`; distribution version reported 0.1.0 | Verifies package installation, not feature behavior |
+| `uv run ruff check .` | Passed: all checks passed | Ruff rules are intentionally minimal |
+| `uv run ruff format --check .` | Passed: 12 files already formatted | Formatting scope may grow with the repository |
+| `uv tree` | Project plus Ruff development dependency; no runtime dependencies | Build backend resolution is represented in the lockfile, not as a runtime dependency |
+| Git exclusion check | `.venv`, `.DS_Store`, and Python bytecode are ignored | `.gitignore` supplements rather than replaces publication review |
 
-No historical application tests, AI evaluations, security scans, linters, or CI runs are claimed.
+No application tests, AI evaluations, security scans, or CI runs are claimed; those remain outside M0-11.
 
 ## 6. Important Decisions
 
@@ -87,28 +85,26 @@ No historical application tests, AI evaluations, security scans, linters, or CI 
 
 ## 7. Blockers and Limitations
 
-- M0-11 implementation approval is pending; only planning and the approved progress update have occurred.
-- The accepted foundation files are currently untracked; no commit or push has been requested or performed.
-- Minimal Python project configuration, application package structure, testing tools, and CI are absent pending M0-11 and M0-12.
+- Human acceptance of M0-11 is pending.
+- Pytest, automated tests, security scanning, and CI are absent pending M0-12 approval.
 - No feature specification or implementation exists for A-001.
-- Historical document acceptance is recorded from the human project owner's report; only current file presence was independently verified in this task.
 - No private commercial validation environment or private repository is claimed to exist.
 
 ## 8. Next Recommended Task
 
-**M0-11 — Minimal Python project setup implementation**
+**M0-12 — Testing and CI setup**
 
-Proposed outcome: create only the approved Python package and configuration needed to begin A-001 with clear local quality commands. Do not start implementation until the M0-11 setup proposal is explicitly approved.
+Proposed outcome: add the minimum Pytest configuration, package smoke test, and CI checks for locked installation, Ruff, and tests. Do not start until M0-11 is accepted and M0-12 is separately approved.
 
 ## 9. Session Handover
 
-- **Last accepted task:** M0-10 — Persistent Project Progress and Session Handover.
-- **Current task:** M0-11 planning is complete for human review; implementation approval is pending.
-- **Repository state:** documentation foundation exists locally; all foundation files are untracked; no Python project, application code, tests, or CI exists.
-- **Relevant change:** recorded M0-10 acceptance and M0-11 planning state; no Python setup file has been created.
-- **Verification:** Python, uv, operating system, repository configuration, Git state, and foundation publication candidates were inspected; detailed results are in Section 5.
-- **Unresolved issues:** human selection and approval of the M0-11 implementation proposal; foundation commit remains a separate operation.
-- **Next action:** review and approve or revise the proposed minimal Python setup, then implement only the accepted M0-11 task.
+- **Last accepted task:** M0-10 — Persistent Project Progress and Session Handover; the M0-11.01 package skeleton and README checkpoint was committed and pushed separately.
+- **Current task:** M0-11.02 is Ready for Review; human acceptance is pending.
+- **Repository state:** `src` package, Python metadata, ignored local environment, and current lockfile exist; Ruff is the only development dependency; no runtime dependency, tests, CI, or feature behavior exists.
+- **Relevant changes:** explicit Hatchling package selection, generated `uv.lock`, and this verified progress update.
+- **Verification:** locked sync, installed import, distribution version, Ruff lint/format, dependency tree, exclusions, and whitespace checks passed; details are in Section 5.
+- **Unresolved issues:** M0-11 acceptance; README commands/status should be updated after acceptance; M0-12 remains unapproved.
+- **Next action:** review M0-11.02, then approve a small README accuracy update or M0-12 as a separate task.
 
 ## Maintenance Rules
 

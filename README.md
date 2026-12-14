@@ -124,6 +124,7 @@ sme-ai-sales-toolkit/
 ├── LICENSE
 ├── pyproject.toml                 # Python metadata and tool configuration
 ├── .python-version               # Local Python minor version
+├── uv.lock                       # Reproducible development dependency lockfile
 ├── docs/
 │   ├── engineering/              # Development, quality, workflow, and evaluation guidance
 │   ├── features/                 # Reusable feature specification template
@@ -145,10 +146,10 @@ Future directories such as `tests`, `integrations`, `api`, `workflows`, `agents`
 
 ### Development setup
 
-The minimal Python setup is currently being finalised in M0-11. After its lockfile is generated and verified, the intended workflow is:
+The minimal Python setup and lockfile have been verified locally. M0-11 remains pending human acceptance.
 
 ```bash
-git clone https://github.com/<owner>/sme-ai-sales-toolkit.git
+git clone https://github.com/santoshsan3685/sme-ai-sales-toolkit.git
 cd sme-ai-sales-toolkit
 
 uv sync --locked
@@ -157,7 +158,7 @@ uv run ruff check .
 uv run ruff format --check .
 ```
 
-Pytest and continuous integration will be introduced in M0-12. Do not treat the commands above as verified installation evidence until M0-11.02 is accepted.
+The commands above were verified during M0-11.02. Pytest and continuous integration will be introduced separately in M0-12.
 
 ## Development Approach
 
